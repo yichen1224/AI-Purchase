@@ -18,15 +18,20 @@
       min-height: 100dvh;
       display: grid;
       place-items: center;
+      --bottom: max(3.8vh, env(safe-area-inset-bottom), 12px);
+      --reserve: calc(58px + var(--bottom));
+      grid-template-rows: minmax(var(--reserve), 1fr) auto minmax(var(--reserve), 1fr);
       background: #ee4d2d;
       color: white;
       font-family: Inter, sans-serif;
       -webkit-text-size-adjust: 100%;
     }
-    /* One em represents 64 pixels on the 1920 × 1080 reference frame. */
+    /* Expand the 22.579em group by 80px, keeping safe gutters. */
     main {
-      font-size: min(3.333333vw, 5.925926vh);
-      font-size: min(3.333333vw, 5.925926dvh);
+      grid-row: 2;
+      --scale: min(calc(3.333333vw + 80px / 22.579), 4.05vw);
+      font-size: min(var(--scale), 7.5vh);
+      font-size: min(var(--scale), 7.5dvh);
       display: flex;
       align-items: center;
       gap: 6.59375em;
@@ -43,12 +48,60 @@
       font-weight: 500;
       color: #ffffffb3;
     }
-    span { font-size: .8125em; }
+    p span { font-size: .8125em; }
     img { display: block; height: 5em; width: auto; }
+    main[hidden] { display: none; }
+    nav {
+      grid-row: 3;
+      align-self: end;
+      margin-bottom: var(--bottom);
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 13%);
+      box-shadow: inset 0 0 0 1px #ffffff42, 0 4px 16px #8b210b12;
+    }
+    button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    button::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: translateX(2px) rotate(135deg);
+    }
+    button:last-child::before { transform: translateX(-2px) rotate(-45deg); }
+    button:disabled { opacity: .48; cursor: default; }
+    button:enabled:hover { background: #ffffff26; }
+    button:enabled:active { background: #ffffff40; }
+    button:focus-visible { outline: 2px solid white; }
+    output {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    output i { opacity: .45; font-style: normal; font-weight: 400; }
+    output span:last-child { opacity: .72; font-weight: 500; }
     @media (orientation: portrait) {
       main {
-        font-size: min(7vw, 5.925926vh);
-        font-size: min(7vw, 5.925926dvh);
+        font-size: min(7.36vw, 5.925926vh);
+        font-size: min(7.36vw, 5.925926dvh);
         flex-direction: column;
         gap: 2em;
         text-align: center;
@@ -65,5 +118,34 @@
     </header>
     <img src="./shopee.svg" alt="Shopee">
   </main>
+  <nav aria-label="Slide navigation">
+    <button aria-label="Previous slide" disabled></button>
+    <output aria-live="polite" aria-atomic="true"><span>01</span><i>/</i><span>01</span></output>
+    <button aria-label="Next slide" disabled></button>
+  </nav>
+  <script>
+    const slides = document.querySelectorAll('body > main');
+    const [previous, next] = document.querySelectorAll('nav button');
+    const [current, total] = document.querySelectorAll('output span');
+    const format = number => String(number).padStart(2, '0');
+    let index = 0;
+    total.textContent = format(slides.length);
+    function show(position) {
+      if (position < 0 || position >= slides.length) return;
+      index = position;
+      slides.forEach((slide, i) => slide.hidden = i !== index);
+      current.textContent = format(index + 1);
+      previous.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+    }
+    previous.onclick = () => show(index - 1);
+    next.onclick = () => show(index + 1);
+    document.addEventListener('keydown', event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (event.key === 'ArrowLeft') previous.click();
+      if (event.key === 'ArrowRight') next.click();
+    });
+    show(0);
+  </script>
 </body>
 </html>
